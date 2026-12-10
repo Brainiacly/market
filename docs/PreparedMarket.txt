@@ -1,0 +1,3 @@
+MARKET MIRROR – PREPARED MARKET DATA
+
+Use Admin → Prepare data → Download and prepare data. The Gap Engine automatically attempts bounded reconstruction. Use the Historical Gap Engine controls to train/resume, start a fresh attempt, or rebuild without short-gap retraining. Read the progress and coverage panels. Use Admin → Train to train or resume a predictive candidate, then Model tests and Deploy. Estimates are never used as verified training targets. The historical extension is limited to five years; forecasts remain subject to qualification. No manual shell commands are required for model work.

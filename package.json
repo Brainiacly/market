@@ -1,0 +1,7 @@
+{
+  "name": "market-mirror-quality",
+  "private": true,
+  "description": "Market Mirror local testing and accessibility tooling",
+  "engines": {"node": ">=22.16.0 <23"},
+  "devDependencies": {"axe-core": "4.10.3", "c8": "10.1.3"}
+}

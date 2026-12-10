@@ -1,0 +1,91 @@
+MARKET MIRROR - AUTOMATIC SET SETTINGS
+
+WEB ADMINISTRATION (recommended)
+1. Start Market Mirror normally. Sign in as administrator.
+2. Open Admin > 2. Train > Automatic Set Settings.
+3. Select Automatic Set Settings once to launch the experiment.
+   The page refreshes and shows completed experiment progress, current stage,
+   and the live log (individual workers report every 100 epochs).
+4. Open Search summary when complete. If all five outputs qualify and settings
+   have not changed since the search began, the winning configuration is saved
+   to the training settings automatically. Otherwise existing settings remain.
+5. Return to 2. Train > Advanced training settings to inspect the settings.
+   The search does not import its weights or deploy a model. Train a new
+   candidate, test that candidate, and deploy only after administrator approval.
+   A new random seed may produce a different result from the search winner.
+
+MANUAL ACTIVATION CHOICE
+Admin > 2. Train > Advanced training settings > Output activation:
+  Direct linear: LSTM hidden state goes directly to the five linear outputs.
+  ReLU, Leaky ReLU (slope 0.01), Tanh, GELU: insert one hidden linear layer
+  of the same width as the LSTM followed by the chosen activation.
+All five use standard sigmoid/tanh LSTM internals and a final linear layer.
+All five permit negative predictions. The activation is recorded in the
+frozen model settings, metadata, training summary and saved model details.
+New models initialize each weight and bias independently on the inclusive
+five-decimal grid [-1, 1]. All new training uses float64, not decimal fixed-point
+arithmetic. Values are never rounded during optimization. Biases are trainable;
+the old bias controls are removed. Older saved float32 linear weights remain
+loadable with their original dtype; retesting is still required where appropriate.
+
+SEARCH DESIGN
+The controlled alpha sweep tests 20 rates from 0.000010 to 0.010000 with the
+same reference architecture, but independently allocated seeds for every trial.
+Consequently a single screening score includes initialization variability;
+finalist scores average two fresh fits. Seeds and initial parameter checksums
+are recorded. Only deliberate reproduction reuses a seed. The pairwise design tests four anchor
+alphas (0.000010, 0.000300, 0.003000, 0.010000), all five output heads,
+hidden widths 8/16/32/64, 1/2/3 LSTM layers, 6/12/24/36 month and 10/20/30/40/50 year lookbacks,
+all adequately covered optional-predictor subsets, fixed or adaptive alpha,
+and patience 100/250. With all nine lookbacks and all three optional sources supported, the merged
+plan is 106 screening runs covering 575 anchor-grid pairs plus controlled
+alpha, activation, and memory sweeps. The actual plan is smaller if data are
+insufficient. This is NOT every interaction of all 20 alphas or a global optimum.
+Up to six best configurations with sufficient earlier downturn coverage for
+all five outputs advance to two-seed finalist runs (up to 12 fits). No
+holdout accuracy is used to choose finalists.
+Screening allows 200 epochs; finalists allow up to 2,000 epochs by default,
+with a minimum of 100 and early stopping. Best validation weights are saved for every successful trial.
+A cancelled or numerically invalid run is not counted as a successful trial.
+The final historical downturn refit uses the same configured budget.
+Manual training has its own editable minimum and maximum epochs.
+
+Use the administrator page for searches. No manual shell training is needed.
+
+REPORTS AND INDEPENDENCE
+Open runtime/tuning/<run-name>/SearchSummary.txt, BestSettings.json,
+FinalTest.json, AllTrials.csv, DataReadiness.json, MemoryReadiness.json,
+SearchPlan.json and trials/.
+Each trial uses only fitting and validation data; the trailing 24 months are
+reserved for final testing. The two-seed finalist mean determines the winning
+settings, and the first preassigned finalist fit is frozen before final testing.
+The separate downturn refit has its own recorded seed. The final check
+includes all five outputs, statistical fallbacks, separate pre-downturn refit,
+financial compatibility and recursive 1/3/6/12-month diagnostics. Existing
+experimental acceptance thresholds are unchanged. The ranking is equal-weight
+one-step validation error relative to baseline; multi-horizon optimization is
+not implemented. The same previously observed test period is not a fresh holdout
+for subsequent research. Reserve new evidence for a genuine final assessment.
+The current timeline still starts with housing availability; extending older
+stock history and testing output-loss weighting remain separate work.
+Forecast ranges remain illustrative, not calibrated ten-year intervals.
+The offline pass is not a production deployment acceptance test.
+
+Normal model reports: Admin > Saved models > expand model > Training summary,
+Testing summary and Epoch-by-epoch log. No old model reset is required.
+
+LONG MEMORY (lookback)
+The memory is the number of past monthly observations presented per prediction,
+not the total amount of historical data available for model training. The nine
+requested values are 6, 12, 24, 36, 120, 240, 360, 480, and 600 months.
+Each must leave at least 24 verified fitting targets and 12 validation targets
+per required output, in addition to the 24-month reserved holdout. Unsupported
+lengths are explicitly skipped, not truncated, padded with synthetic data, or
+recorded as successful. Training retains existing missingness masks for actual
+missing observations within the shared calendar. A feasible length without
+sufficient earlier downturn coverage may be screened but cannot reach finals.
+The memory report includes per-output counts and reasons. Current housing-start
+calendar may support only shorter lengths; 30–50-year lookbacks need a longer
+verified shared calendar. Older stock history has not yet been integrated.
+Manual training allows 2–600 months and still checks data readiness. Larger
+lookbacks are more CPU- and memory-intensive; reduce workers if necessary.

@@ -1,0 +1,22 @@
+MARKET MIRROR - AUTHENTICATOR SETUP
+
+LOCAL DEVELOPMENT (DEFAULT)
+Keep the site on 127.0.0.1. In the private .env:
+MM_DEPLOYMENT=development
+MM_ADMIN_TOTP_ENABLED=false
+MM_ADMIN_TOTP_SECRET=
+Sign in with username and password. No authenticator or email is needed.
+
+ENABLE ON THE SERVER
+1. Install a time-based authenticator app (e.g. Microsoft Authenticator or Google Authenticator) on your phone. Synchronize the server clock.
+2. Stop Market Mirror and keep it inaccessible to the public. Use the private server console or secure SSH session.
+3. From the project directory run:
+   Windows: .\.venv\Scripts\python.exe -m scripts.setup_authenticator
+   Linux: .venv/bin/python -m scripts.setup_authenticator
+4. Type SETUP. In the app add an account using the displayed setup key, named Market Mirror:admin, time-based (six digits, 30 seconds). Enter the current six-digit code at the console. An invalid code stops enrollment.
+5. Successful enrollment saves MM_ADMIN_TOTP_ENABLED=true and the secret in .env and revokes existing sessions. Keep the key in a secure password manager, never in GitHub, email, screenshots or logs.
+6. Restart and confirm that password alone is rejected and password plus a fresh code succeeds. Repeated incorrect attempts cause a temporary lockout. Reusing a code is rejected.
+7. Before exposing the site publicly set MM_DEPLOYMENT=production and configure HTTPS. Production requires the authenticator even if MM_ADMIN_TOTP_ENABLED=false. Missing/invalid secrets block startup. Do not expose a development-mode server.
+
+RECOVERY
+An authorized server operator can stop the application and repeat enrollment using a replacement phone. This replaces the secret and revokes sessions. The browser cannot disable production authentication. Separate administrator enrollment and recovery codes are not implemented in this build.

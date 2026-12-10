@@ -1,0 +1,14 @@
+MARKET MIRROR - SERVER AND WEB SETUP
+
+Do not expose a local-development server to the internet.
+1. Complete Installation.txt privately. Review IMPLEMENTATION_STATUS.md and VERIFICATION.md and resolve release blockers.
+2. Choose a host with enough CPU/RAM/storage for training, MySQL and backups. Install Python 3.12/3.13, supported Node 22, MySQL 8.0/8.4 and mysql/mysqldump. Configure separate least-privilege application and test users/databases; see DATABASE.md.
+3. Transfer reviewed source, database, raw files and model artifacts securely. Configure private .env credentials. Never upload .env to GitHub. Install dependencies and run comprehensive tests.
+4. Keep Uvicorn bound to loopback behind an HTTPS reverse proxy. Configure a valid certificate, HTTP-to-HTTPS redirect and TLS 1.2+. Restrict database and SSH access. Configure trusted proxy handling and check secure cookies. Do not forward port 8000 directly. Hosted reverse proxy/process supervision is platform-specific and unverified.
+5. Follow Authenticator.txt, enroll on the server, then set MM_DEPLOYMENT=production. Test sign-in and secure cookies before public access.
+6. Optionally follow Email.txt. Configure fixed monthly refresh and weekly tests in Admin > Automation (UTC). Set up independent availability monitoring and restore-tested backups.
+7. Complete release acceptance, including browser, accessibility, security, provider, model and recovery checks. Do not publish until agreed requirements pass.
+
+Windows local launch: pwsh -NoProfile -ExecutionPolicy Bypass -File .\start-all.ps1
+Linux local launch: .venv/bin/python start.py
+Hosting service and proxy configuration must be finalized for the chosen server.

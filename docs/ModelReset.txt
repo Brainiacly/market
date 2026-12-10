@@ -1,0 +1,3 @@
+MARKET MIRROR – MODEL MANAGEMENT
+
+Open Admin → Prepare data → Historical Gap Engine to resume or start a fresh gap attempt. Open Admin → Train to create a fresh predictive model or resume the best checkpoint of a saved candidate. A resumed predictive attempt saves a separate candidate with the original verified data and optimizer state; it does not change the deployed model. Use Model tests and Deploy after qualification. Old model artifacts are retained for audit and must not be used as current forecasts. No destructive database or model reset is needed.

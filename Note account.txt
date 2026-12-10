@@ -1,0 +1,5 @@
+ubuntu@vps-572906c9:~$ openssl rand -base64 32
+HoUoBUx4S+E1SWCvipezQoaklf2Yik6Z7NZ/FCtg7DM=
+ubuntu@vps-572906c9:~$ openssl rand -base64 32
+Ij6j+LqGCCSEyJ1i8wD5QAeHF0Bk3Gl2ru6va59GY88=
+ubuntu@vps-572906c9:~$

@@ -1,0 +1,34 @@
+MARKET MIRROR - INSTALLATION ORDER (EXISTING WINDOWS PROJECT)
+
+1. STOP the old application with Ctrl+C. Leave MySQL running.
+2. BACK UP the complete project and databases. Preserve .env, runtime/raw, runtime/models and runtime/backups. Keep an independently restore-tested SQL dump. Never share credentials.
+3. EXTRACT the new ZIP directly over C:\Users\Atdtu\Downloads\MarketMirror, replacing source files. start.py should be directly in that folder. Preserve the existing .env and runtime data.
+4. CLEANUP in PowerShell 7, from that folder:
+   pwsh -NoProfile -ExecutionPolicy Bypass -File .\cleanup-update.ps1 -WhatIf
+   Review the preview, then run:
+   pwsh -NoProfile -ExecutionPolicy Bypass -File .\cleanup-update.ps1
+   The script removes itself only when successful. -WhatIf does not delete anything. If already removed, continue.
+5. CHECK .env privately. Keep the working database credentials. Edit existing keys rather than duplicate them:
+   MM_DEPLOYMENT=development
+   MM_ADMIN_TOTP_ENABLED=false
+   MM_EMAIL_ENABLED=false
+   MM_EMAIL_ALERTS=false
+   MM_SECONDARY_BACKUP_ENABLED=false
+   MM_TEST_MODE=critical
+   MM_DISABLED_TESTS=
+   MM_DISABLED_JS_TESTS=
+   Leave the authenticator secret blank until you enroll on the server. Startup appends missing settings without overwriting existing credentials.
+6. PREREQUISITE: Your previous log shows Node v22.14.0. Update to a supported Node 22 version at least 22.16.0 (https://nodejs.org/), then reopen PowerShell and check node -v. Do not run npm audit fix --force automatically.
+7. START with ONE command:
+   pwsh -NoProfile -ExecutionPolicy Bypass -File .\start-all.ps1
+   The launcher checks dependencies, MySQL, critical tests, launches services and opens the browser when healthy. It does not drop databases. Leave the terminal open. If a critical check fails, review runtime/quality/startup-summary.txt and the named logs. Do not bypass tests.
+8. SIGN IN using your current administrator password. Account security contains Authenticator.txt, Email.txt, ServerSetup.txt and Installation.txt. No authenticator code is needed while local development mode has it disabled.
+9. DATA/MODEL: inspect existing verified data; download and prepare supported data; train, test and approve a compatible five-output candidate. Do not deploy a failed candidate.
+10. FULL TESTS: Admin > Website checks > Run all tests. Comprehensive automated tests run weekly. Coverage is measured separately. For explicit strict coverage runs, set MM_TEST_MODE=full and the coverage flags, then run .\.venv\Scripts\python.exe start.py --test-only with the app stopped.
+
+OPTIONAL DESTRUCTIVE REBUILD (NOT PART OF NORMAL UPDATE)
+Only if intentionally resetting both local Market Mirror databases, stop the app and follow DATABASE.md. Independently verify a recoverable backup and retain originals first. Preview:
+   pwsh -NoProfile -ExecutionPolicy Bypass -File .\rebuild-db.ps1 -WhatIf
+Actual rebuild, only if authorized and backed up:
+   pwsh -NoProfile -ExecutionPolicy Bypass -File .\rebuild-db.ps1
+The script requires confirmation and root credentials. Existing settings, forecasts and surveys are archived, not migrated. Do not run db/recreate.sql directly. If rebuild fails, stop and restore from the verified backup. After successful rebuild start normally and prepare a compatible model. Fresh installs: see DATABASE.md.

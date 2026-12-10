@@ -1,0 +1,8 @@
+# /.coveragerc
+[run]
+branch = True
+source = marketmirror,start,scripts
+[report]
+show_missing = True
+precision = 6
+fail_under = 100
